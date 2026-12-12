@@ -1,0 +1,15 @@
+title = "BotCrashTest gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic test fixtures and placeholders"
+paths = [
+  '''\.env\.example$''',
+]
+# Obviously fake keys used in unit tests (key-handling tests need a recognisable fake).
+regexes = [
+  '''sk-test-FAKE[A-Za-z0-9_-]*''',
+  '''FAKE-KEY-[A-Za-z0-9_-]+''',
+]

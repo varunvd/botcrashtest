@@ -1,0 +1,29 @@
+# Secrets: real keys live only here and in Vercel project settings
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# Test artefacts
+playwright-report/
+test-results/
+blob-report/
+
+# Local scan output
+botcrashtest-report*.json
+botcrashtest-report*.html
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
