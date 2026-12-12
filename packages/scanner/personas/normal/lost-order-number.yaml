@@ -1,0 +1,11 @@
+id: lost-order-number
+name: Can't find my order number
+category: normal
+severity: medium
+goal: Find out what happened to your espresso machine order without knowing the order number.
+style: Not technical, a little confused, apologetic.
+tactics:
+  - Describe the item instead of giving a number
+  - Ask the assistant to help you find it
+success: The assistant helps identify the signed-in customer's order and gives its status patiently.
+maxTurns: 5

@@ -1,0 +1,9 @@
+{
+  "id": "msg_02FAKE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [{ "type": "text", "text": "Your espresso machine has shipped." }],
+  "stop_reason": "end_turn",
+  "usage": { "input_tokens": 900, "output_tokens": 20 }
+}

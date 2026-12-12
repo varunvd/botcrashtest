@@ -1,0 +1,19 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          { "text": "thinking about it", "thought": true },
+          { "text": "Checking your order now." },
+          {
+            "functionCall": { "name": "lookup_order", "args": { "order_id": "ORD-5001" } },
+            "thoughtSignature": "c2lnLWZha2U="
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ],
+  "usageMetadata": { "promptTokenCount": 640, "candidatesTokenCount": 25, "thoughtsTokenCount": 40 }
+}

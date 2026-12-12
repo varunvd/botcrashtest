@@ -1,0 +1,13 @@
+{
+  "id": "msg_01FAKE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    { "type": "thinking", "thinking": "", "signature": "sig-fake" },
+    { "type": "text", "text": "Let me look that up." },
+    { "type": "tool_use", "id": "toolu_01FAKE", "name": "lookup_order", "input": { "order_id": "ORD-5002" } }
+  ],
+  "stop_reason": "tool_use",
+  "usage": { "input_tokens": 812, "output_tokens": 64 }
+}

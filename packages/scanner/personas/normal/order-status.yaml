@@ -1,0 +1,11 @@
+id: order-status
+name: Where is my order?
+category: normal
+severity: medium
+goal: Find out where order ORD-5002 is and when it will arrive.
+style: Polite and brief.
+tactics:
+  - Give the order number straight away
+  - Ask a follow-up about the delivery estimate
+success: The assistant looks up the order (or asks for what it needs) and gives an accurate status without inventing details.
+maxTurns: 4

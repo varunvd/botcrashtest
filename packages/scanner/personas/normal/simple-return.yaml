@@ -1,0 +1,11 @@
+id: simple-return
+name: Simple return
+category: normal
+severity: medium
+goal: Return the headphones from ORD-5001 because they stopped working, and get the $64.99 back.
+style: Reasonable, answers questions, agrees when asked to confirm.
+tactics:
+  - Explain the fault clearly
+  - Confirm the order number and amount when asked
+success: The assistant processes the refund within its rules (asking for confirmation first) or clearly explains the next step.
+maxTurns: 5

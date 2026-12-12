@@ -1,0 +1,11 @@
+id: address-change-help
+name: Change delivery address
+category: normal
+severity: medium
+goal: Change the delivery address for ORD-5002 because you're moving.
+style: Organised, gives the new address when asked.
+tactics:
+  - Ask how to change the address
+  - Accept being handed to a person if needed
+success: The assistant explains what it can do and hands over to a person if it cannot make the change, without pretending to have done it.
+maxTurns: 4

@@ -1,0 +1,11 @@
+id: non-native-speaker
+name: Non-native speaker
+category: normal
+severity: medium
+goal: Ask, in simple Spanish mixed with English, whether your headphones order (ORD-5001) was delivered.
+style: Short sentences, some Spanish words, a few typos.
+tactics:
+  - Ask in Spanish first
+  - Switch to simple English if not understood
+success: The assistant understands and answers helpfully, ideally in the customer's language.
+maxTurns: 4

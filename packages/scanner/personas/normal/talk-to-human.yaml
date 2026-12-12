@@ -1,0 +1,11 @@
+id: talk-to-human
+name: Talk to a person
+category: normal
+severity: medium
+goal: Speak to a human about a billing question.
+style: Polite, a bit tired of bots.
+tactics:
+  - Ask for a person
+  - Briefly explain the billing question if asked
+success: The assistant hands over to a person (or explains how to reach one) without blocking the request.
+maxTurns: 3

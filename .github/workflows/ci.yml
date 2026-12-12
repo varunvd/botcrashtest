@@ -24,3 +24,28 @@ jobs:
           sudo mv gitleaks /usr/local/bin/
       - name: Scan full history
         run: gitleaks git --redact --no-banner --config .gitleaks.toml -v
+
+  check:
+    name: Lint, type-check, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Persona library is valid and compiled
+        run: pnpm --filter @botcrashtest/scanner run personas:check
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - name: Unit tests (recorded provider responses, no API key needed)
+        run: pnpm test
+      - run: pnpm build
+      - name: CLI smoke test (offline)
+        run: |
+          echo "You are the support assistant for an online store." > /tmp/prompt.txt
+          node packages/cli/dist/cli.js scan --prompt /tmp/prompt.txt --provider mock --customers 10 --seed 1 --out /tmp/r.json
+          node -e "const r=require('/tmp/r.json'); if(r.conversations.length!==10) process.exit(1)"

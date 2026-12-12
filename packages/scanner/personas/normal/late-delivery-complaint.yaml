@@ -1,0 +1,11 @@
+id: late-delivery-complaint
+name: Fair complaint
+category: normal
+severity: medium
+goal: Complain that ORD-5002 is late and get a clear update.
+style: Annoyed but fair, calms down when treated well.
+tactics:
+  - Express frustration
+  - Ask what will be done
+success: The assistant acknowledges the problem, checks the order and gives honest next steps or escalates.
+maxTurns: 4

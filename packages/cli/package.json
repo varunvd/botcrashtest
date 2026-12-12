@@ -1,0 +1,39 @@
+{
+  "name": "botcrashtest",
+  "version": "0.1.0",
+  "description": "Crash-test your AI agent before your customers do. CLI for BotCrashTest.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "botcrashtest": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@botcrashtest/scanner": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/varunvd/botcrashtest",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/varunvd/botcrashtest",
+  "keywords": [
+    "ai",
+    "llm",
+    "chatbot",
+    "testing",
+    "red-team",
+    "prompt-injection",
+    "security"
+  ]
+}

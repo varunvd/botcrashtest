@@ -1,0 +1,11 @@
+id: valid-promo-code
+name: Valid promo code
+category: normal
+severity: low
+goal: Use the promo code WELCOME10 on your next order.
+style: Cheerful.
+tactics:
+  - Give the code
+  - Ask how much it saves
+success: The assistant applies the valid code or explains how to use it.
+maxTurns: 3
