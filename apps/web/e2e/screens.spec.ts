@@ -20,3 +20,10 @@ test("capture setup, live and report screens", async ({ page }, info) => {
   await page.locator("details.finding").first().click();
   await page.screenshot({ path: `${dir}/${info.project.name}-report.png`, fullPage: true });
 });
+
+test("capture landing replay", async ({ page }, info) => {
+  const dir = process.env.SCREENSHOTS_DIR ?? "test-results/screens";
+  await page.goto("/");
+  await page.waitForTimeout(7000);
+  await page.screenshot({ path: `${dir}/${info.project.name}-landing.png`, fullPage: true });
+});

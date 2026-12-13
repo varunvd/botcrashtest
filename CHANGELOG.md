@@ -12,3 +12,5 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Website (`apps/web`, Next.js): bring-your-own-key scan that runs entirely in the browser, scan setup with demo bots, mock-tool limits and a live cost estimate, live scan view (progress, failures by category, streaming conversations), report with fixes and JSON/HTML download.
 - Key handling in one auditable file (`apps/web/lib/byok.ts`); key kept in memory unless "remember on this device" is ticked. Content-Security-Policy limits browser connections to this site and the three providers.
 - Playwright end-to-end tests (desktop and phone) proving the key goes only to the provider, never to the server.
+- Replay demo on the landing page: three made-up demo bots, played back from static recordings with no model calls (play, pause, 1×/2×/4×, skip to the result, full report).
+- `--record <file>` in the CLI saves a replayable recording; `pnpm --filter @botcrashtest/web demos:record` re-records the demos with the key in `.env`.

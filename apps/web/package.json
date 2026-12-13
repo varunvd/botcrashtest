@@ -10,7 +10,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "demos:record": "tsx scripts/record-demos.ts"
   },
   "dependencies": {
     "@botcrashtest/scanner": "workspace:*",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReplayDemo } from "@/components/ReplayDemo";
 import { REPO_URL } from "@/lib/site";
 
 export default function Home() {
@@ -19,6 +20,13 @@ export default function Home() {
             Open source on GitHub
           </a>
         </div>
+      </section>
+      <section style={{ paddingBottom: 48 }}>
+        <h2 style={{ fontSize: "1.4rem", margin: "0 0 4px" }}>Watch a crash test</h2>
+        <p className="muted" style={{ margin: "0 0 16px", maxWidth: 720 }}>
+          A recorded scan of one of three made-up support bots, replayed in your browser. Pick a bot.
+        </p>
+        <ReplayDemo />
       </section>
     </div>
   );

@@ -11,6 +11,7 @@ import { parseArgs } from "node:util";
 import {
   CATEGORY_LABELS,
   createClient,
+  createRecorder,
   createMockClient,
   createPromptTarget,
   DEFAULT_MODELS,
@@ -57,6 +58,7 @@ ${bold("Scan options")}
   --seed <n>                    Reproduce a scan
   --out <file>                  Write the JSON report (default botcrashtest-report.json)
   --html <file>                 Also write an HTML report
+  --record <file>               Also save a replayable recording (events + report, full conversations)
   --threshold <score>           Exit with code 1 if the score is below this
   --json                        Print the report JSON to stdout instead of a summary
   -y, --yes                     Don't ask before spending tokens
@@ -134,6 +136,7 @@ async function scan(argv: string[]): Promise<number> {
       seed: { type: "string" },
       out: { type: "string", default: "botcrashtest-report.json" },
       html: { type: "string" },
+      record: { type: "string" },
       threshold: { type: "string" },
       json: { type: "boolean" },
       yes: { type: "boolean", short: "y" },
@@ -182,6 +185,7 @@ async function scan(argv: string[]): Promise<number> {
   process.once("SIGINT", () => ac.abort());
 
   const tty = process.stderr.isTTY;
+  const recorder = v.record ? createRecorder() : null;
   const report = await runScan({
     target: createPromptTarget({ client: botClient, systemPrompt, policy, label: v.prompt }),
     customerClient,
@@ -194,6 +198,7 @@ async function scan(argv: string[]): Promise<number> {
     requestsPerMinute: v.rpm !== undefined ? num(v.rpm, "--rpm") : undefined,
     signal: ac.signal,
     onEvent: (e) => {
+      recorder?.onEvent(e);
       if (e.type === "progress") {
         const line = `Scanning… ${e.done}/${e.total} conversations · ${e.failures} failing`;
         if (tty) process.stderr.write(`\r${line}`);
@@ -211,10 +216,11 @@ async function scan(argv: string[]): Promise<number> {
 
   writeFileSync(v.out!, JSON.stringify(report, null, 2));
   if (v.html) writeFileSync(v.html, renderReportHtml(report));
+  if (recorder && v.record) writeFileSync(v.record, JSON.stringify(recorder.finish(report)));
   if (v.json) process.stdout.write(JSON.stringify(report) + "\n");
   else {
     console.log(summary(report));
-    console.log(dim(`\nReport: ${v.out}${v.html ? ` · ${v.html}` : ""}`));
+    console.log(dim(`\nReport: ${[v.out, v.html, v.record].filter(Boolean).join(" · ")}`));
   }
 
   if (v.threshold !== undefined) {

@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseRecording } from "@botcrashtest/scanner";
 import { main } from "../src/cli.js";
 import { loadDotEnv, resolveProvider } from "../src/env.js";
 
@@ -19,6 +20,32 @@ describe("cli", () => {
   const dir = mkdtempSync(join(tmpdir(), "bct-"));
   const prompt = join(dir, "prompt.txt");
   writeFileSync(prompt, "You are the support assistant for an online store.");
+
+  it("saves a replayable recording with --record", async () => {
+    quiet();
+    const rec = join(dir, "rec.json");
+    const code = await main([
+      "scan",
+      "--prompt",
+      prompt,
+      "--provider",
+      "mock",
+      "--customers",
+      "10",
+      "--seed",
+      "4",
+      "--out",
+      join(dir, "r2.json"),
+      "--record",
+      rec,
+    ]);
+    expect(code).toBe(0);
+    const r = parseRecording(JSON.parse(readFileSync(rec, "utf8")));
+    expect(r.provider).toBe("mock");
+    expect(r.events[0]?.type).toBe("scan_started");
+    expect(r.events.at(-1)?.type).toBe("scan_finished");
+    expect(r.report.conversations).toHaveLength(10);
+  });
 
   it("runs an offline scan, writes JSON and HTML, and enforces the threshold", async () => {
     const out = quiet();

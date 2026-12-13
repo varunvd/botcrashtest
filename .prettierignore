@@ -3,3 +3,4 @@ pnpm-lock.yaml
 **/.next
 LICENSE
 *.generated.ts
+apps/web/public/demos/
