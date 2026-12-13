@@ -9,6 +9,7 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE_S,
   sessionToken,
+  SIGNED_IN_HINT,
   verify,
   type SessionUser,
 } from "@/lib/server/session";
@@ -74,5 +75,6 @@ export async function GET(req: Request) {
   const res = NextResponse.redirect(new URL(next, appOrigin(req)));
   res.cookies.delete(OAUTH_COOKIE);
   res.cookies.set(SESSION_COOKIE, sessionToken(user), cookieOptions(SESSION_MAX_AGE_S));
+  res.cookies.set(SIGNED_IN_HINT, "1", { ...cookieOptions(SESSION_MAX_AGE_S), httpOnly: false });
   return res;
 }

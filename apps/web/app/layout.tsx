@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Logo } from "@/components/Logo";
+import { authConfigured } from "@/lib/server/config";
 import { APP_URL, REPO_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -26,18 +27,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/scan">Test your bot</Link>
-              <a href={REPO_URL}>GitHub</a>
-              <AccountMenu />
+              <a href={REPO_URL} className="hide-small">
+                GitHub
+              </a>
+              <AccountMenu signInEnabled={authConfigured()} />
             </nav>
           </div>
         </header>
         <main>{children}</main>
         <footer className="site-footer">
           <div className="container">
-            <span>Free and open source (AGPL-3.0).</span>
-            <a href={REPO_URL}>Source on GitHub</a>
+            <span>Free and open source (AGPL-3.0). No ads, no trackers.</span>
+            <nav aria-label="Legal">
+              <a href={REPO_URL}>Source on GitHub</a>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/acceptable-use">Acceptable use</Link>
+            </nav>
             <span>Only test bots you own or are authorised to test.</span>
-            <span>No ads, no trackers.</span>
           </div>
         </footer>
       </body>

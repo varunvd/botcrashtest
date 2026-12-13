@@ -12,6 +12,33 @@ interface Row {
   createdAt: string;
 }
 
+function DeleteAccount() {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const del = async () => {
+    if (
+      !window.confirm(
+        "Delete your BotCrashTest account and every report you shared? Links and badges stop working. This can't be undone.",
+      )
+    )
+      return;
+    setState("busy");
+    const res = await fetch("/api/account", { method: "DELETE" });
+    if (res.ok) window.location.href = "/?account=deleted";
+    else setState("error");
+  };
+  return (
+    <div className="card pad small" style={{ marginTop: 28 }}>
+      <strong>Delete your account</strong>
+      <p className="muted" style={{ margin: "4px 0 10px" }}>
+        Removes your GitHub username and every report you shared. Download any reports you want to keep first.
+      </p>
+      <button type="button" className="btn small danger" onClick={del} disabled={state === "busy"}>
+        {state === "error" ? "That didn't work. Try again" : "Delete my account and reports"}
+      </button>
+    </div>
+  );
+}
+
 export function HistoryList() {
   const me = useMe();
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -41,9 +68,12 @@ export function HistoryList() {
   if (!rows) return <p className="muted">Loading…</p>;
   if (!rows.length)
     return (
-      <p className="notice">
-        Nothing shared yet. Run a <Link href="/scan">crash test</Link> and share the report.
-      </p>
+      <>
+        <p className="notice">
+          Nothing shared yet. Run a <Link href="/scan">crash test</Link> and share the report.
+        </p>
+        <DeleteAccount />
+      </>
     );
 
   const toggle = (id: string) =>
@@ -113,6 +143,7 @@ export function HistoryList() {
           </tbody>
         </table>
       </div>
+      <DeleteAccount />
     </div>
   );
 }

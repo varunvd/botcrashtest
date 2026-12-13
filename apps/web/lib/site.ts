@@ -16,3 +16,8 @@ export const KEY_HELP = {
   anthropic: { label: "Anthropic", url: "https://console.anthropic.com/settings/keys", note: "" },
   openai: { label: "OpenAI", url: "https://platform.openai.com/api-keys", note: "" },
 } as const;
+
+/** Where people reach the maintainer (privacy requests, abuse reports). Set NEXT_PUBLIC_CONTACT_URL to a
+ * mailto: or form; defaults to GitHub issues, which are public. */
+export const CONTACT_URL = process.env.NEXT_PUBLIC_CONTACT_URL || `${REPO_URL}/issues`;
+export const LEGAL_UPDATED = "13 December 2026";

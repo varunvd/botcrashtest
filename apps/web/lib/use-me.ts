@@ -34,3 +34,7 @@ export function useMe(): Me | null {
 }
 
 export const signInHref = (next: string) => `/api/auth/signin?next=${encodeURIComponent(next)}`;
+
+/** True when the "signed in" hint cookie is present (set at sign-in, removed at sign-out). */
+export const hasSignedInHint = () =>
+  typeof document !== "undefined" && document.cookie.split("; ").some((c) => c === "bct_signed_in=1");

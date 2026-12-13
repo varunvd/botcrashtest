@@ -59,3 +59,9 @@ test("capture share, shared report, history, compare and preview image", async (
   writeFileSync(`${dir}/og.png`, await (await request.get(`/og/${path.split("/")[2]}`)).body());
   writeFileSync(`${dir}/badge.svg`, await (await request.get(`/badge/${path.split("/")[2]}.svg`)).body());
 });
+
+test("capture privacy page", async ({ page }, info) => {
+  const dir = process.env.SCREENSHOTS_DIR ?? "test-results/screens";
+  await page.goto("/privacy");
+  await page.screenshot({ path: `${dir}/${info.project.name}-privacy.png`, fullPage: true });
+});

@@ -633,3 +633,51 @@ blockquote.evidence {
 .nav-signin {
   font-weight: 600;
 }
+
+.prose {
+  max-width: 760px;
+  padding-top: 32px;
+  padding-bottom: 56px;
+  line-height: 1.65;
+}
+.prose h1 {
+  font-size: 2rem;
+  margin: 0 0 4px;
+}
+.prose h2 {
+  font-size: 1.2rem;
+  margin: 28px 0 6px;
+}
+.prose ul {
+  padding-left: 20px;
+}
+.prose li {
+  margin: 4px 0;
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+.prose td,
+.prose th {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 10px 8px 0;
+}
+.site-footer nav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.nav a,
+.nav button {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .nav .hide-small {
+    display: none;
+  }
+}

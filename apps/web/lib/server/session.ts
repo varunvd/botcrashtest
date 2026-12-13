@@ -15,6 +15,8 @@ export interface SessionUser {
 
 export const SESSION_COOKIE = "bct_session";
 export const OAUTH_COOKIE = "bct_oauth";
+/** Readable by the page; only says "signed in", so pages skip the /api/me call for everyone else. */
+export const SIGNED_IN_HINT = "bct_signed_in";
 const MAX_AGE_S = 30 * 24 * 3600;
 
 const b64 = (s: string | Buffer) => Buffer.from(s).toString("base64url");

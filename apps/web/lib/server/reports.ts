@@ -186,3 +186,12 @@ export async function deleteShare(userId: number, id: string): Promise<boolean> 
     return res.count > 0;
   });
 }
+
+/** Deletes the user and every report they shared. Returns the deleted report ids (to purge caches). */
+export async function deleteAccount(userId: number): Promise<string[]> {
+  return withDb(async (sql) => {
+    const rows = await sql<{ id: string }[]>`delete from reports where user_id = ${userId} returning id`;
+    await sql`delete from users where id = ${userId}`;
+    return rows.map((r) => r.id);
+  });
+}
