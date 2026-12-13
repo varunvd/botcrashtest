@@ -1,6 +1,7 @@
 import "server-only";
 import { newId, redactForSharing, REPORT_SCHEMA_VERSION, type Report } from "@botcrashtest/scanner";
 import { z } from "zod";
+import { dbConfigured } from "./config";
 import { withDb } from "./db";
 import type { SessionUser } from "./session";
 
@@ -145,7 +146,8 @@ const ID_RE = /^[a-z0-9]{6,24}$/;
 export const validId = (id: string) => ID_RE.test(id);
 
 export async function getShare(id: string): Promise<StoredReport | null> {
-  if (!validId(id)) return null;
+  // No database means sharing was never on, so no report can exist: a plain 404, not an error.
+  if (!validId(id) || !dbConfigured()) return null;
   return withDb(async (sql) => {
     const rows = await sql<
       { id: string; data: Report; login: string; avatar_url: string; user_id: string }[]

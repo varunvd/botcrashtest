@@ -681,3 +681,14 @@ blockquote.evidence {
     display: none;
   }
 }
+
+.launch-banner {
+  background: var(--ink, #15161a);
+  color: #fff;
+  text-align: center;
+  font-size: 0.9rem;
+  padding: 8px 16px;
+}
+.launch-banner a {
+  color: #ffd60a;
+}

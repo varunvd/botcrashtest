@@ -43,3 +43,16 @@ describe("badge", () => {
     expect(badgeSvg({ message: '<b>"x"</b>' })).not.toContain("<b>");
   });
 });
+
+describe("shared reports without a database", () => {
+  it("are simply not found", async () => {
+    const prev = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
+    try {
+      const { getShare } = await import("../lib/server/reports");
+      await expect(getShare("abcdefgh1")).resolves.toBeNull();
+    } finally {
+      if (prev !== undefined) process.env.DATABASE_URL = prev;
+    }
+  });
+});

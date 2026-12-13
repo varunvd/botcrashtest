@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { AccountMenu } from "@/components/AccountMenu";
+import { LaunchBanner } from "@/components/LaunchBanner";
 import { Logo } from "@/components/Logo";
 import { authConfigured } from "@/lib/server/config";
 import { APP_URL, REPO_URL } from "@/lib/site";
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <LaunchBanner />
         <header className="site-header">
           <div className="container">
             <Link href="/" className="brand">
@@ -30,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href={REPO_URL} className="hide-small">
                 GitHub
               </a>
-              <AccountMenu signInEnabled={authConfigured()} />
+              <AccountMenu signInEnabled={authConfigured() || process.env.SIGN_IN_ENABLED === "1"} />
             </nav>
           </div>
         </header>

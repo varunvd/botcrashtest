@@ -126,3 +126,22 @@ jobs:
           test -s out/prompt/report.html && test -s out/endpoint/summary.md
           ! grep -rq ci-fake-bot-token out/
           echo "prompt $P_SCORE ($P_GRADE), endpoint $E_SCORE, threshold step failed as expected"
+
+  docker:
+    name: Self-hosting (docker compose)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build -d
+      - name: Wait for the site
+        run: |
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 2; done
+          curl -fsS http://localhost:3000/ | grep -q "Crash-test your AI agent"
+          curl -fsS http://localhost:3000/scan >/dev/null
+          curl -fsS http://localhost:3000/demos/store.json | grep -q botcrashtest-recording
+          curl -fsS http://localhost:3000/api/me | grep -q '"sharing":"off"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/r/abcdefgh1)" = 404
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

@@ -1,0 +1,30 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste API keys, real customer data or a confidential system prompt here. Security problems: use private reporting (see SECURITY.md)."
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Website, CLI, GitHub Action, Self-hosted]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the command or settings (provider, models, number of customers, --seed if you have it).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`npx botcrashtest --version`, the action tag, or the website's date"

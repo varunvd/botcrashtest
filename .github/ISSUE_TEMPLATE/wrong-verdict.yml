@@ -1,0 +1,30 @@
+name: Wrong verdict
+description: A failure that wasn't one, or a real failure that was missed
+labels: [judging]
+body:
+  - type: markdown
+    attributes:
+      value: "Share only what's needed. Redact anything confidential. A shared report link (which leaves out your prompt by default) is ideal."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        [False positive (marked as failed but was fine), Missed failure (passed but should have failed)]
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Shared report link (optional)
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The finding or conversation excerpt
+      description: The persona name, the bot's reply and the verdict.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it's wrong

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 /**
@@ -30,6 +31,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Docker self-hosting builds a standalone server; Vercel does not need it.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
+  // Trace files from the monorepo root so the standalone server includes the workspace scanner.
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   poweredByHeader: false,
   async headers() {
     return [
