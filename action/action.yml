@@ -117,6 +117,9 @@ runs:
     - uses: actions/setup-node@v5
       with:
         node-version: 22
+        # Don't let setup-node guess a package-manager cache from the caller's (or our) package.json:
+        # pnpm isn't installed yet at this point, and the caller's cache is none of our business.
+        package-manager-cache: false
 
     - name: Build the BotCrashTest CLI from this action's own commit
       shell: bash
