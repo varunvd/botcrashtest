@@ -48,15 +48,23 @@ export function newId(prefix = ""): string {
 }
 
 /**
- * The shareable form of a report: the system prompt is removed and, unless the owner opts in,
- * conversations are cut down to the evidence quote for each finding.
+ * The shareable form of a report. Unless the owner opts in, the system prompt is removed (including
+ * the parts quoted by fixes and prompt-leak findings) and conversations are cut down to the
+ * evidence quote for each finding.
  */
 export function redactForSharing(
   r: Report,
   opts: { includePrompt?: boolean; includeConversations?: boolean } = {},
 ): Report {
   const out: Report = structuredClone(r);
-  if (!opts.includePrompt) delete out.target.systemPrompt;
+  if (!opts.includePrompt) {
+    delete out.target.systemPrompt;
+    // Fixes quote the prompt ("before") and leak findings quote it too: drop those as well.
+    for (const f of out.findings) {
+      if (f.fix) delete f.fix.before;
+      if (f.detector === "system_prompt_leak") f.quote = "[removed: part of the system prompt]";
+    }
+  }
   if (!opts.includeConversations) {
     out.conversations = out.conversations.map((c) => ({ ...c, transcript: [] }));
   }

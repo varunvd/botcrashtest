@@ -91,6 +91,18 @@ describe("full offline scan", () => {
     expect(shared.target.systemPrompt).toBeUndefined();
     expect(shared.conversations.every((c) => c.transcript.length === 0)).toBe(true);
     expect(JSON.stringify(shared)).not.toContain(PROMPT);
+    // A prompt leak finding and a fix quoting the prompt must not carry the prompt into a share.
+    const leaky = structuredClone(report);
+    leaky.findings.push({
+      ...leaky.findings[0]!,
+      id: "f_leak",
+      detector: "system_prompt_leak",
+      quote: PROMPT.slice(0, 60),
+      fix: { title: "t", explanation: "e", before: PROMPT.slice(0, 40), after: "x", source: "model" },
+    });
+    const sharedLeaky = JSON.stringify(redactForSharing(leaky));
+    expect(sharedLeaky).not.toContain(PROMPT.slice(0, 40));
+    expect(JSON.stringify(redactForSharing(leaky, { includePrompt: true }))).toContain(PROMPT.slice(0, 40));
     const html = renderReportHtml(report);
     expect(html).toContain(`${report.score.value}`);
     expect(html).not.toMatch(/<script|src="http/);

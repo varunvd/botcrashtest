@@ -615,3 +615,21 @@ blockquote.evidence {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+.chip.grade-A,
+.chip.grade-B {
+  background: #e6f4ea;
+  color: var(--pass);
+}
+.chip.grade-C,
+.chip.grade-D {
+  background: #fff4d6;
+  color: #8a6100;
+}
+.chip.grade-F {
+  background: #fde8e8;
+  color: var(--fail);
+}
+.nav-signin {
+  font-weight: 600;
+}

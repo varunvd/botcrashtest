@@ -1,7 +1,6 @@
 import { expect, test, type Request } from "@playwright/test";
+import { FAKE_KEY } from "./helpers";
 import { mockAnthropic } from "./mock-provider";
-
-const FAKE_KEY = "sk-ant-FAKE-KEY-e2e-0123456789abcdef";
 
 test("BYOK scan runs in the browser against a mocked provider; the key goes only to the provider", async ({
   page,

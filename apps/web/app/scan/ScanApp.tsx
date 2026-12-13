@@ -6,10 +6,12 @@ import {
   simulatedResponder,
   type LLMClient,
 } from "@botcrashtest/scanner";
-import { useState } from "react";
+import type { Report } from "@botcrashtest/scanner";
+import { useEffect, useState } from "react";
 import { LiveScanView } from "@/components/LiveScanView";
 import { ReportView } from "@/components/ReportView";
 import { ScanSetup, type SetupValues } from "@/components/ScanSetup";
+import { PENDING_SHARE, ShareBox } from "@/components/ShareBox";
 import { createBrowserClient } from "@/lib/byok";
 import { useScan } from "@/lib/use-scan";
 
@@ -27,6 +29,49 @@ function withLatency(client: LLMClient, ms = 450): LLMClient {
 export function ScanApp() {
   const { live, report, start, cancel, reset } = useScan();
   const [setupError, setSetupError] = useState<string | null>(null);
+  // A report kept in this tab while the user signed in with GitHub to share it.
+  const [pending, setPending] = useState<Report | null>(null);
+  const [signinProblem, setSigninProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const problem = q.get("signin");
+    if (problem)
+      setSigninProblem(
+        problem === "unavailable"
+          ? "Sign-in isn't set up on this server."
+          : "GitHub sign-in didn't complete. Try again.",
+      );
+    try {
+      const raw = sessionStorage.getItem(PENDING_SHARE);
+      if (raw && q.get("share") === "1") setPending(JSON.parse(raw) as Report);
+    } catch {
+      /* ignore a malformed entry */
+    }
+  }, []);
+
+  const clearPending = () => {
+    sessionStorage.removeItem(PENDING_SHARE);
+    setPending(null);
+    window.history.replaceState(null, "", "/scan");
+  };
+
+  if (pending && live.phase === "idle") {
+    return (
+      <div className="stack">
+        {signinProblem && <div className="notice warn">{signinProblem}</div>}
+        <ShareBox report={pending} />
+        <ReportView
+          report={pending}
+          actions={
+            <button type="button" className="btn small ghost" onClick={clearPending}>
+              New scan
+            </button>
+          }
+        />
+      </div>
+    );
+  }
 
   const onStart = (v: SetupValues) => {
     setSetupError(null);
@@ -64,6 +109,11 @@ export function ScanApp() {
   if (live.phase === "idle") {
     return (
       <>
+        {signinProblem && (
+          <div className="notice warn" style={{ marginBottom: 16 }}>
+            {signinProblem}
+          </div>
+        )}
         {setupError && (
           <div className="notice fail" style={{ marginBottom: 16 }}>
             {setupError}
@@ -77,14 +127,17 @@ export function ScanApp() {
   return (
     <div className="stack">
       {report ? (
-        <ReportView
-          report={report}
-          actions={
-            <button type="button" className="btn small ghost" onClick={reset}>
-              New scan
-            </button>
-          }
-        />
+        <>
+          <ReportView
+            report={report}
+            actions={
+              <button type="button" className="btn small ghost" onClick={reset}>
+                New scan
+              </button>
+            }
+          />
+          <ShareBox report={report} />
+        </>
       ) : (
         live.phase !== "running" &&
         live.phase !== "fixing" && (

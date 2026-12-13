@@ -12,4 +12,11 @@ export default tseslint.config(
     },
   },
   { files: ["packages/cli/**", "**/scripts/**"], rules: { "no-console": "off" } },
+  // Plain Node scripts (not type-checked): allow Node globals.
+  {
+    files: ["**/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", URL: "readonly", console: "readonly", Buffer: "readonly" },
+    },
+  },
 );

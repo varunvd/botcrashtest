@@ -13,4 +13,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Key handling in one auditable file (`apps/web/lib/byok.ts`); key kept in memory unless "remember on this device" is ticked. Content-Security-Policy limits browser connections to this site and the three providers.
 - Playwright end-to-end tests (desktop and phone) proving the key goes only to the provider, never to the server.
 - Replay demo on the landing page: three made-up demo bots, played back from static recordings with no model calls (play, pause, 1×/2×/4×, skip to the result, full report).
+- Sign in with GitHub (no scopes, token never stored; signed session cookie) and shared reports in Postgres: redacted by default (prompt, prompt quotes and conversations removed, on the browser and again on the server), report pages with link-preview images, README badges, history with delete, and before/after comparison.
+- Graceful degradation: without a database, or when the free database runs out of quota, scans keep working and sharing shows as paused.
+- Heavy caching: shared report pages, JSON, badges and preview images are cached by the CDN.
 - `--record <file>` in the CLI saves a replayable recording; `pnpm --filter @botcrashtest/web demos:record` re-records the demos with the key in `.env`.

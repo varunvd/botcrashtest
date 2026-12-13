@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { AccountMenu } from "@/components/AccountMenu";
 import { Logo } from "@/components/Logo";
 import { APP_URL, REPO_URL } from "@/lib/site";
 import "./globals.css";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="nav" aria-label="Main">
               <Link href="/scan">Test your bot</Link>
               <a href={REPO_URL}>GitHub</a>
+              <AccountMenu />
             </nav>
           </div>
         </header>
@@ -35,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span>Free and open source (AGPL-3.0).</span>
             <a href={REPO_URL}>Source on GitHub</a>
             <span>Only test bots you own or are authorised to test.</span>
+            <span>No ads, no trackers.</span>
           </div>
         </footer>
       </body>
