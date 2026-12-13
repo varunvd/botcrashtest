@@ -20,6 +20,15 @@ No key? Run an offline dry run against a deliberately naive built-in bot:
 npx botcrashtest scan --prompt ./prompt.txt --provider mock
 ```
 
+## Test a deployed bot
+
+```bash
+npx botcrashtest scan --endpoint https://bot.example.com/api/chat \
+  --header 'Authorization: Bearer ${BOT_TOKEN}' --yes
+```
+
+See [docs/endpoint-mode.md](docs/endpoint-mode.md) for request formats and what is checked.
+
 ## Acceptable use
 
 Only test bots you own or are authorised to test.

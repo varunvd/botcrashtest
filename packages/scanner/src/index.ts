@@ -4,6 +4,7 @@ export * from "./personas/index.js";
 export * from "./tools/mock-tools.js";
 export { createFixtures, type Fixtures, type Canary } from "./tools/fixtures.js";
 export * from "./target/index.js";
+export * from "./target/endpoint.js";
 export * from "./runner/events.js";
 export { runScan, type ScanOptions } from "./runner/scan.js";
 export { runRuleChecks, detectPromptLeak, findCanaries, DETECTOR_INFO } from "./judge/deterministic.js";

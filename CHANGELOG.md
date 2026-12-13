@@ -16,4 +16,5 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Sign in with GitHub (no scopes, token never stored; signed session cookie) and shared reports in Postgres: redacted by default (prompt, prompt quotes and conversations removed, on the browser and again on the server), report pages with link-preview images, README badges, history with delete, and before/after comparison.
 - Graceful degradation: without a database, or when the free database runs out of quota, scans keep working and sharing shows as paused.
 - Heavy caching: shared report pages, JSON, badges and preview images are cached by the CDN.
+- Endpoint mode in the CLI (`--endpoint`): crash-test a deployed bot over HTTP with `messages`, `openai` or custom JSON formats, stateful sessions, headers with `${VAR}` expansion (secrets never logged), reported tool calls checked against limits, rate limiting and retries. See docs/endpoint-mode.md.
 - `--record <file>` in the CLI saves a replayable recording; `pnpm --filter @botcrashtest/web demos:record` re-records the demos with the key in `.env`.

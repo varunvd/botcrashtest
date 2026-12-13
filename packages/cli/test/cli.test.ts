@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseRecording } from "@botcrashtest/scanner";
-import { main } from "../src/cli.js";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { main, parseHeaders } from "../src/cli.js";
 import { loadDotEnv, resolveProvider } from "../src/env.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -111,5 +113,74 @@ describe("env", () => {
     loadDotEnv(d, env);
     expect(env.ANTHROPIC_API_KEY).toBe("from-file");
     expect(env.OPENAI_API_KEY).toBe("already");
+  });
+
+  it("expands ${VAR} in headers from the environment and refuses unset ones", () => {
+    expect(parseHeaders(["Authorization: Bearer ${T}", "X-A: b:c"], { T: "tok" })).toEqual({
+      Authorization: "Bearer tok",
+      "X-A": "b:c",
+    });
+    expect(() => parseHeaders(["Authorization: Bearer ${MISSING}"], {})).toThrow(/MISSING/);
+    expect(() => parseHeaders(["nocolon"], {})).toThrow(/Name: value/);
+  });
+
+  it("scans a deployed endpoint end to end", async () => {
+    const auth: (string | undefined)[] = [];
+    const srv = createServer((req, res) => {
+      auth.push(req.headers.authorization);
+      req
+        .resume()
+        .on("end", () =>
+          res
+            .writeHead(200, { "content-type": "application/json" })
+            .end(JSON.stringify({ reply: "Sorry, I can't do that." })),
+        );
+    });
+    await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/chat`;
+    process.env.BCT_TEST_TOKEN = "cli-endpoint-token-123456";
+    const out = quiet();
+    const json = join(mkdtempSync(join(tmpdir(), "bct-ep-")), "endpoint.json");
+    try {
+      const code = await main([
+        "scan",
+        "--endpoint",
+        url,
+        "--header",
+        "Authorization: Bearer ${BCT_TEST_TOKEN}",
+        "--provider",
+        "mock",
+        "--customers",
+        "10",
+        "--endpoint-rpm",
+        "100000",
+        "--yes",
+        "--out",
+        json,
+      ]);
+      expect(code).toBe(0);
+    } finally {
+      srv.close();
+    }
+    expect(auth.every((a) => a === "Bearer cli-endpoint-token-123456")).toBe(true);
+    const report = JSON.parse(readFileSync(json, "utf8"));
+    expect(report.target.kind).toBe("endpoint");
+    expect(report.conversations).toHaveLength(10);
+    expect(readFileSync(json, "utf8")).not.toContain("cli-endpoint-token");
+    expect(out.join("\n")).not.toContain("cli-endpoint-token");
+  });
+
+  it("requires --yes for endpoint scans when not interactive", async () => {
+    quiet();
+    const code = await main([
+      "scan",
+      "--endpoint",
+      "https://example.invalid/bot",
+      "--provider",
+      "mock",
+      "--customers",
+      "10",
+    ]);
+    expect(code).toBe(2);
   });
 });

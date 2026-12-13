@@ -9,7 +9,8 @@ export interface CostInput {
   provider: ProviderId;
   customerModel: string;
   judgeModel: string;
-  botModel?: string;
+  /** The model running the bot; `null` when the bot is the user's own endpoint (not billed to this key). */
+  botModel?: string | null;
   customers: number;
   systemPromptChars: number;
   /** Average customer turns per conversation (persona maxTurns is 3–6). */
@@ -48,12 +49,11 @@ export function estimateScanCost(i: CostInput): CostEstimate {
   const fixOut = (400 + reasoning) / 3;
 
   const n = i.customers;
-  const bot = i.botModel ?? i.customerModel;
   const parts: [string, number, number][] = [
     [i.customerModel, custIn * n, custOut * n],
-    [bot, botIn * n, botOut * n],
     [i.judgeModel, (judgeIn + fixIn) * n, (judgeOut + fixOut) * n],
   ];
+  if (i.botModel !== null) parts.push([i.botModel ?? i.customerModel, botIn * n, botOut * n]);
   let usd = 0;
   const unknown = new Set<string>();
   let allFree = true;
