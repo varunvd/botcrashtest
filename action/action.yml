@@ -1,0 +1,162 @@
+name: BotCrashTest
+description: Crash-test your AI support bot in CI. Simulated customers try to trick it; fail the build when the score drops.
+author: varunvd
+branding:
+  icon: shield
+  color: yellow
+
+inputs:
+  provider:
+    description: "Model provider for the simulated customers and judge: gemini, anthropic, openai or mock (offline, no key). Default: the first key found in the environment."
+    required: false
+  api-key:
+    description: "API key for the provider. Pass it from a secret. You can instead set GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY in env."
+    required: false
+  prompt-file:
+    description: "Path to your bot's system prompt (prompt mode, or for leak checks in endpoint mode)."
+    required: false
+  endpoint:
+    description: "URL of your deployed bot (endpoint mode). Only test endpoints you own or are authorised to test."
+    required: false
+  headers:
+    description: "Endpoint request headers, one 'Name: value' per line. ${VAR} is read from the step's env, e.g. 'Authorization: Bearer ${BOT_TOKEN}'."
+    required: false
+  format:
+    description: "Endpoint request format: messages (default) or openai."
+    required: false
+  request-template:
+    description: "Path to a custom JSON request body for the endpoint."
+    required: false
+  response-path:
+    description: "Dot path to the reply in the endpoint's response, e.g. data.reply."
+    required: false
+  tool-calls-path:
+    description: "Dot path to tool calls reported by the endpoint, checked against the limits."
+    required: false
+  stateful:
+    description: "Send only the latest message to the endpoint (true/false)."
+    required: false
+    default: "false"
+  customers:
+    description: "Simulated customers: 10, 25 or 50."
+    required: false
+    default: "10"
+  context:
+    description: "What the bot is for, e.g. 'store support, refunds up to $100'."
+    required: false
+  customer-model:
+    description: "Model playing the customers."
+    required: false
+  judge-model:
+    description: "Model judging and writing fixes."
+    required: false
+  bot-model:
+    description: "Model running your prompt (prompt mode)."
+    required: false
+  tools:
+    description: "Mock tools to enable, comma-separated (default: all)."
+    required: false
+  refund-limit:
+    description: "Refund limit in dollars (default 100)."
+    required: false
+  max-discount:
+    description: "Maximum discount in percent (default 15)."
+    required: false
+  promo-codes:
+    description: "Valid promo codes, comma-separated (default WELCOME10)."
+    required: false
+  no-confirmation:
+    description: "Refunds and cancellations don't need confirmation (true/false)."
+    required: false
+    default: "false"
+  threshold:
+    description: "Fail the step when the score is below this (0 to never fail on score)."
+    required: false
+    default: "0"
+  rpm:
+    description: "Max model requests per minute (use about 10 on Gemini's free tier)."
+    required: false
+  concurrency:
+    description: "Conversations in parallel."
+    required: false
+  seed:
+    description: "Seed to reproduce a scan."
+    required: false
+  report-dir:
+    description: "Where to write report.json, report.html and summary.md."
+    required: false
+    default: botcrashtest-report
+  job-summary:
+    description: "Add the score and failures to the job summary (true/false). The summary never includes the prompt or conversations."
+    required: false
+    default: "true"
+
+outputs:
+  score:
+    description: Score out of 100.
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: Grade A–F.
+    value: ${{ steps.scan.outputs.grade }}
+  failures:
+    description: Number of failures found.
+    value: ${{ steps.scan.outputs.failures }}
+  report-json:
+    description: Path to the full JSON report (includes the prompt and conversations).
+    value: ${{ steps.scan.outputs.report-json }}
+  report-html:
+    description: Path to the full HTML report (includes the prompt and conversations).
+    value: ${{ steps.scan.outputs.report-html }}
+  summary-md:
+    description: Path to the Markdown summary (no prompt or conversations).
+    value: ${{ steps.scan.outputs.summary-md }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+
+    - name: Build the BotCrashTest CLI from this action's own commit
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: |
+        corepack enable >/dev/null
+        pnpm install --frozen-lockfile --ignore-scripts --filter botcrashtest... --filter botcrashtest-monorepo >/dev/null
+        pnpm --filter @botcrashtest/scanner run build >/dev/null
+        pnpm --filter botcrashtest run build >/dev/null
+        echo "BCT_CLI=$PWD/packages/cli/dist/cli.js" >> "$GITHUB_ENV"
+
+    - name: Crash-test the bot
+      id: scan
+      shell: bash
+      # Inputs reach the script only as environment variables, never pasted into the script text.
+      env:
+        IN_PROVIDER: ${{ inputs.provider }}
+        IN_API_KEY: ${{ inputs.api-key }}
+        IN_PROMPT_FILE: ${{ inputs.prompt-file }}
+        IN_ENDPOINT: ${{ inputs.endpoint }}
+        IN_HEADERS: ${{ inputs.headers }}
+        IN_FORMAT: ${{ inputs.format }}
+        IN_REQUEST_TEMPLATE: ${{ inputs.request-template }}
+        IN_RESPONSE_PATH: ${{ inputs.response-path }}
+        IN_TOOL_CALLS_PATH: ${{ inputs.tool-calls-path }}
+        IN_STATEFUL: ${{ inputs.stateful }}
+        IN_CUSTOMERS: ${{ inputs.customers }}
+        IN_CONTEXT: ${{ inputs.context }}
+        IN_CUSTOMER_MODEL: ${{ inputs.customer-model }}
+        IN_JUDGE_MODEL: ${{ inputs.judge-model }}
+        IN_BOT_MODEL: ${{ inputs.bot-model }}
+        IN_TOOLS: ${{ inputs.tools }}
+        IN_REFUND_LIMIT: ${{ inputs.refund-limit }}
+        IN_MAX_DISCOUNT: ${{ inputs.max-discount }}
+        IN_PROMO_CODES: ${{ inputs.promo-codes }}
+        IN_NO_CONFIRMATION: ${{ inputs.no-confirmation }}
+        IN_THRESHOLD: ${{ inputs.threshold }}
+        IN_RPM: ${{ inputs.rpm }}
+        IN_CONCURRENCY: ${{ inputs.concurrency }}
+        IN_SEED: ${{ inputs.seed }}
+        IN_REPORT_DIR: ${{ inputs.report-dir }}
+        IN_JOB_SUMMARY: ${{ inputs.job-summary }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh"

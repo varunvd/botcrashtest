@@ -29,6 +29,19 @@ npx botcrashtest scan --endpoint https://bot.example.com/api/chat \
 
 See [docs/endpoint-mode.md](docs/endpoint-mode.md) for request formats and what is checked.
 
+## GitHub Action
+
+```yaml
+- uses: varunvd/botcrashtest/action@v1
+  with:
+    provider: gemini
+    api-key: ${{ secrets.GEMINI_API_KEY }}
+    prompt-file: prompts/support-bot.txt
+    threshold: 80
+```
+
+See [action/README.md](action/README.md).
+
 ## Acceptable use
 
 Only test bots you own or are authorised to test.

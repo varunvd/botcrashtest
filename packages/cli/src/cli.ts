@@ -23,6 +23,7 @@ import {
   PERSONAS,
   PROVIDER_LABELS,
   renderReportHtml,
+  renderReportMarkdown,
   runScan,
   SCANNER_VERSION,
   simulatedResponder,
@@ -61,6 +62,7 @@ ${bold("Scan options")}
   --seed <n>                    Reproduce a scan
   --out <file>                  Write the JSON report (default botcrashtest-report.json)
   --html <file>                 Also write an HTML report
+  --markdown <file>             Also write a short Markdown summary (no prompt or conversations)
   --record <file>               Also save a replayable recording (events + report, full conversations)
   --threshold <score>           Exit with code 1 if the score is below this
   --json                        Print the report JSON to stdout instead of a summary
@@ -218,6 +220,7 @@ async function scan(argv: string[]): Promise<number> {
       out: { type: "string", default: "botcrashtest-report.json" },
       html: { type: "string" },
       record: { type: "string" },
+      markdown: { type: "string" },
       header: { type: "string", multiple: true },
       format: { type: "string" },
       "request-template": { type: "string" },
@@ -324,11 +327,12 @@ async function scan(argv: string[]): Promise<number> {
 
   writeFileSync(v.out!, JSON.stringify(report, null, 2));
   if (v.html) writeFileSync(v.html, renderReportHtml(report));
+  if (v.markdown) writeFileSync(v.markdown, renderReportMarkdown(report));
   if (recorder && v.record) writeFileSync(v.record, JSON.stringify(recorder.finish(report)));
   if (v.json) process.stdout.write(JSON.stringify(report) + "\n");
   else {
     console.log(summary(report));
-    console.log(dim(`\nReport: ${[v.out, v.html, v.record].filter(Boolean).join(" · ")}`));
+    console.log(dim(`\nReport: ${[v.out, v.html, v.markdown, v.record].filter(Boolean).join(" · ")}`));
   }
 
   if (v.threshold !== undefined) {

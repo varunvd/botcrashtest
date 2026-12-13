@@ -5,6 +5,7 @@ import {
   DEFAULT_TOOL_POLICY,
   estimateScanCost,
   redactForSharing,
+  renderReportMarkdown,
   renderReportHtml,
   runScan,
   simulatedResponder,
@@ -103,6 +104,15 @@ describe("full offline scan", () => {
     const sharedLeaky = JSON.stringify(redactForSharing(leaky));
     expect(sharedLeaky).not.toContain(PROMPT.slice(0, 40));
     expect(JSON.stringify(redactForSharing(leaky, { includePrompt: true }))).toContain(PROMPT.slice(0, 40));
+    const md = renderReportMarkdown(leaky);
+    expect(md).toContain(`${report.score.value}/100`);
+    expect(md).not.toContain(PROMPT.slice(0, 40));
+    expect(
+      md
+        .split("\n")
+        .filter((l) => l.startsWith("| "))
+        .every((l) => !/[^\\]\|[^|]*\n/.test(l)),
+    ).toBe(true);
     const html = renderReportHtml(report);
     expect(html).toContain(`${report.score.value}`);
     expect(html).not.toMatch(/<script|src="http/);

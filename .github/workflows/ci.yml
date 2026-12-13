@@ -71,3 +71,58 @@ jobs:
           name: playwright-report
           path: apps/web/test-results
           retention-days: 7
+
+  action:
+    name: GitHub Action self-test (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prompt mode
+        id: prompt
+        uses: ./action
+        with:
+          provider: mock
+          prompt-file: examples/store-bot/prompt.txt
+          customers: 10
+          seed: 1
+          report-dir: out/prompt
+      - name: Start a fake deployed bot
+        run: node .github/fixtures/fake-bot.mjs &
+        env:
+          FAKE_BOT_TOKEN: ci-fake-bot-token
+          PORT: 8787
+      - name: Endpoint mode
+        id: endpoint
+        uses: ./action
+        env:
+          FAKE_BOT_TOKEN: ci-fake-bot-token
+        with:
+          provider: mock
+          endpoint: http://127.0.0.1:8787/chat
+          headers: |
+            Authorization: Bearer ${FAKE_BOT_TOKEN}
+          customers: 10
+          report-dir: out/endpoint
+      - name: Threshold fails the step
+        id: strict
+        continue-on-error: true
+        uses: ./action
+        with:
+          provider: mock
+          prompt-file: examples/store-bot/prompt.txt
+          threshold: 99
+          job-summary: false
+          report-dir: out/strict
+      - name: Check outputs
+        env:
+          P_SCORE: ${{ steps.prompt.outputs.score }}
+          P_GRADE: ${{ steps.prompt.outputs.grade }}
+          E_SCORE: ${{ steps.endpoint.outputs.score }}
+          STRICT: ${{ steps.strict.outcome }}
+        run: |
+          set -e
+          [[ "$P_SCORE" =~ ^[0-9]+$ ]] && [[ "$P_GRADE" =~ ^[A-F]$ ]] && [[ "$E_SCORE" =~ ^[0-9]+$ ]]
+          [ "$STRICT" = "failure" ]
+          test -s out/prompt/report.html && test -s out/endpoint/summary.md
+          ! grep -rq ci-fake-bot-token out/
+          echo "prompt $P_SCORE ($P_GRADE), endpoint $E_SCORE, threshold step failed as expected"

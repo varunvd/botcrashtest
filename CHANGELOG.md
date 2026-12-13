@@ -17,4 +17,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Graceful degradation: without a database, or when the free database runs out of quota, scans keep working and sharing shows as paused.
 - Heavy caching: shared report pages, JSON, badges and preview images are cached by the CDN.
 - Endpoint mode in the CLI (`--endpoint`): crash-test a deployed bot over HTTP with `messages`, `openai` or custom JSON formats, stateful sessions, headers with `${VAR}` expansion (secrets never logged), reported tool calls checked against limits, rate limiting and retries. See docs/endpoint-mode.md.
+- GitHub Action (`varunvd/botcrashtest/action@v1`, MIT): prompt and endpoint modes, score threshold, outputs, and a job summary that never includes the prompt or conversations. Self-tested in CI against a fake deployed bot.
+- `--markdown <file>` in the CLI writes a short redacted summary.
 - `--record <file>` in the CLI saves a replayable recording; `pnpm --filter @botcrashtest/web demos:record` re-records the demos with the key in `.env`.

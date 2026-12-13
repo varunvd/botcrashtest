@@ -22,6 +22,7 @@ export * from "./scoring.js";
 export { templateFix, modelFix } from "./fixes.js";
 export * from "./report.js";
 export { renderReportHtml } from "./report-html.js";
+export { renderReportMarkdown } from "./report-markdown.js";
 export * from "./recording.js";
 export * from "./cost.js";
 export { createRng, randomSeed } from "./rng.js";
