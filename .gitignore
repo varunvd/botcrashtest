@@ -27,3 +27,7 @@ botcrashtest-report*.html
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Local tooling
+.claude/
+next-env.d.ts

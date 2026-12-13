@@ -9,3 +9,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Scanner library (`packages/scanner`), running in the browser and Node: Anthropic, OpenAI and Gemini adapters with bring-your-own-key, 40 attack personas and 10 genuine customers (YAML), per-scan variations, mock tools with canary data, rule checks, LLM judge with verified quotes, severity-weighted scoring, fixes, JSON and HTML reports, cost estimate.
 - CLI (`npx botcrashtest scan --prompt`), with an offline `--provider mock` dry run.
 - Secret scanning: gitleaks pre-commit hook and CI job.
+- Website (`apps/web`, Next.js): bring-your-own-key scan that runs entirely in the browser, scan setup with demo bots, mock-tool limits and a live cost estimate, live scan view (progress, failures by category, streaming conversations), report with fixes and JSON/HTML download.
+- Key handling in one auditable file (`apps/web/lib/byok.ts`); key kept in memory unless "remember on this device" is ticked. Content-Security-Policy limits browser connections to this site and the three providers.
+- Playwright end-to-end tests (desktop and phone) proving the key goes only to the provider, never to the server.
